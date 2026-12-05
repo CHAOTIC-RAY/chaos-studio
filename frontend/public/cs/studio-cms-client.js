@@ -83,8 +83,24 @@
       }
       if (studio) studio.textContent = c.hero.wordmarkLine2 || studio.textContent;
     }
-    const headline = document.querySelector(".hero .headline");
-    if (headline && c.hero?.headline) headline.innerHTML = c.hero.headline;
+    const headlineHtml = c.hero?.headline;
+    const line2 = document.getElementById("hero-line-2") || document.querySelector(".hero .headline");
+    if (line2 && headlineHtml) {
+      const plain = headlineHtml.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+      const parts = plain.split(/\s+/);
+      const line1 = document.getElementById("hero-line-1");
+      if (line1 && parts.length > 2) {
+        const mid = Math.ceil(parts.length / 2);
+        line1.textContent = parts.slice(0, mid).join(" ");
+        line2.innerHTML = headlineHtml.includes("<")
+          ? headlineHtml
+          : `${parts.slice(mid).join(" ")}`;
+      } else {
+        line2.innerHTML = headlineHtml;
+      }
+    }
+    const tag = document.getElementById("hero-tag-text");
+    if (tag && c.hero?.tagline) tag.textContent = c.hero.tagline;
     const pitch = document.querySelector(".hero .pitch");
     if (pitch && c.hero?.pitch) pitch.textContent = c.hero.pitch;
     const scroll = document.querySelector(".hero-scroll-cue");

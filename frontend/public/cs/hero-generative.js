@@ -31,23 +31,22 @@
     "/assets/motifs/dot-icons/dot-rocket.svg",
   ];
   const B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  /* Brand guide V3 hero — flat stops (no gradient glows); sparse #FF4444 accents */
   const BRAND_GRAD = [
     { t: 0, c: [14, 14, 15] },
-    { t: 0.28, c: [63, 52, 85] },
-    { t: 0.52, c: [93, 37, 128] },
-    { t: 0.74, c: [148, 112, 219] },
-    { t: 1, c: [185, 159, 218] },
+    { t: 0.35, c: [26, 26, 28] },
+    { t: 0.58, c: [63, 52, 85] },
+    { t: 0.78, c: [148, 112, 219] },
+    { t: 1, c: [193, 107, 224] },
   ];
 
-  const PALETTES = [
-    { id: "void", bg: "#0e0e0f", fg: "#ffffff", accent: "#E72D49", mid: "#9470DB" },
-    { id: "ink", bg: "#1a1a1b", fg: "#fff5d9", accent: "#E72D49", mid: "#3F3455" },
-    { id: "plum", bg: "#3F3455", fg: "#ffffff", accent: "#E72D49", mid: "#B99FDA" },
-    { id: "purple", bg: "#0e0e0f", fg: "#9470DB", accent: "#E72D49", mid: "#1a1a1b" },
-    { id: "paper", bg: "#fff5d9", fg: "#1a1a1b", accent: "#E72D49", mid: "#FFF5D9" },
-    { id: "lilac", bg: "#1a1a1b", fg: "#B99FDA", accent: "#ffffff", mid: "#9470DB" },
-    { id: "red", bg: "#1a1a1b", fg: "#E72D49", accent: "#ffffff", mid: "#9470DB" },
-  ];
+  const HERO_PALETTE = {
+    id: "ocean-v3",
+    bg: "#0e0e0f",
+    fg: "#ffffff",
+    accent: "#FF4444",
+    mid: "#C16BE0",
+  };
 
   const ctx = canvas.getContext("2d", { alpha: false, desynchronized: true });
   const work = document.createElement("canvas");
@@ -68,20 +67,14 @@
   let lastT = 0;
   let sceneIndex = 0;
 
-  let palette = PALETTES[0];
-  let glyphPool = "mixed";
+  let palette = HERO_PALETTE;
+  const glyphPool = "mixed";
   let cellSize = 16;
-  let ditherMode = "bayer";
-  let rawMix = 0.32;
-  let glyphCrush = 0.42;
-  let videoStrength = 0.4;
-  let sceneStart = 0;
-  let sceneDuration = 6200;
-  let sceneCutAt = 0;
-  let transition = 0;
-  let transitionDur = 880;
-  let glitch = { rgb: 8, tear: 5, slices: 4 };
-  let wipe = { dir: 1 };
+  const ditherMode = "bayer";
+  let rawMix = 0.3;
+  let glyphCrush = 0.46;
+  let videoStrength = 0.42;
+  let videoBlurPx = 6;
 
   const size = { w: 0, h: 0, dpr: 1, sw: 0, sh: 0, gw: 0, gh: 0 };
 
@@ -117,7 +110,7 @@
   }
 
   function defaultCellSize() {
-    return mobile ? 18 + ((Math.random() * 3) | 0) : 24 + ((Math.random() * 5) | 0);
+    return mobile ? 16 : 22;
   }
 
   function resize() {
@@ -390,7 +383,7 @@
     for (let px = 0, i = 0; i < data.length; i += 4, px++) {
       const L = lum(data[i], data[i + 1], data[i + 2]) / 255;
       let m = mapBrandLuma(L);
-      if (L > 0.84 && (px + sceneIndex) % 47 === 0) m = [255, 68, 68];
+      if (L > 0.82 && (px + sceneIndex) % 41 === 0) m = [255, 68, 68];
       data[i] = (bg[0] * (1 - vw) + m[0] * vw) | 0;
       data[i + 1] = (bg[1] * (1 - vw) + m[1] * vw) | 0;
       data[i + 2] = (bg[2] * (1 - vw) + m[2] * vw) | 0;
@@ -410,56 +403,28 @@
     wctx.globalAlpha = 1;
   }
 
-  function refreshScenePalette() {
-    if (!videoReel || !videoReel.clips.length) return;
-    palette = pick(PALETTES);
-    glyphPool = pick(["mixed", "marks", "shapes", "icons", "logo"]);
-    cellSize = defaultCellSize();
-    ditherMode = mobile ? "bayer" : pick(["bayer", "bayer", "floyd"]);
-    rawMix = 0.28 + Math.random() * 0.1;
-    videoStrength = 0.36 + Math.random() * 0.08;
-    glyphCrush = mobile ? 0.54 + Math.random() * 0.1 : 0.48 + Math.random() * 0.1;
-    sceneStart = performance.now();
-    sceneIndex++;
-    transition = 0.35;
-    glitch = { rgb: 3 + Math.random() * 4, tear: 1 + Math.random() * 3, slices: 1 + ((Math.random() * 2) | 0) };
-    resize();
-    atlas.clear();
-  }
-
-  function newScene() {
-    refreshScenePalette();
+  function applyVideoSoftBlur() {
+    if (staticHero || videoBlurPx < 1) return;
+    const blur = mobile ? Math.max(2, videoBlurPx - 2) : videoBlurPx;
+    const tmp = document.createElement("canvas");
+    tmp.width = size.sw;
+    tmp.height = size.sh;
+    const tctx = tmp.getContext("2d");
+    tctx.filter = `blur(${blur}px) saturate(0.92)`;
+    tctx.drawImage(work, 0, 0);
+    tctx.filter = "none";
+    wctx.clearRect(0, 0, size.sw, size.sh);
+    wctx.drawImage(tmp, 0, 0);
   }
 
   function composite() {
     ctx.fillStyle = palette.bg;
     ctx.fillRect(0, 0, size.w, size.h);
-
-    const blend = videoReel && videoReel.getBlendMix ? videoReel.getBlendMix() : 0;
-    const tr = Math.max(transition * 0.35, blend * 0.22);
-
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(work, 0, 0, size.w, size.h);
     ctx.imageSmoothingEnabled = true;
-
-    if (videoReel) {
-      videoReel.drawHud(ctx, size.w, size.h, palette);
-    }
-
-    if (tr > 0.06) {
-      const g = glitch;
-      const shift = Math.floor(g.rgb * tr * 0.6);
-      if (shift) {
-        ctx.save();
-        ctx.globalCompositeOperation = "lighter";
-        ctx.fillStyle = "rgba(148,112,219,0.07)";
-        ctx.fillRect(shift, 0, size.w, size.h);
-        ctx.restore();
-      }
-    }
-
     if (!mobile) {
-      ctx.fillStyle = "rgba(0,0,0,0.018)";
+      ctx.fillStyle = "rgba(0,0,0,0.02)";
       for (let y = 0; y < size.h; y += 4) ctx.fillRect(0, y, size.w, 1);
     }
   }
@@ -468,9 +433,9 @@
     if (!ready) return;
 
     if (RM) {
-      const c0 = videoReel && videoReel.clips[0];
-      if (c0) {
-        videoReel.stillFrame(wctx, size.sw, size.sh, palette, c0);
+      if (videoReel) {
+        videoReel.stillFrame(wctx, size.sw, size.sh, palette);
+        applyVideoSoftBlur();
         applyBrandGradientMap();
       }
       applyHeavyDither();
@@ -484,13 +449,10 @@
 
     if (videoReel) {
       videoReel.tickPoster && videoReel.tickPoster(dt);
-      const mix = videoReel.getBlendMix ? videoReel.getBlendMix() : 0;
-      if (mix > 0.12 && transition < 0.5) refreshScenePalette();
-      if (transition > 0) transition = Math.max(0, transition - dt / transitionDur);
       videoReel.drawVideo(wctx, size.sw, size.sh, palette);
+      applyVideoSoftBlur();
       applyBrandGradientMap();
-    }
-    else {
+    } else {
       wctx.fillStyle = palette.bg;
       wctx.fillRect(0, 0, size.sw, size.sh);
     }
@@ -503,7 +465,8 @@
     if (running) return;
     running = true;
     lastT = 0;
-    if (!sceneStart) refreshScenePalette();
+    palette = HERO_PALETTE;
+    cellSize = defaultCellSize();
     cancelAnimationFrame(raf);
     raf = requestAnimationFrame(frame);
   }
@@ -526,22 +489,22 @@
 
   async function init() {
     resize();
+    cellSize = defaultCellSize();
     await preload();
-    if (window.HeroVideoReel) {
+    if (window.HeroOceanLoop) {
       try {
-        const manifest = await window.HeroVideoReel.loadManifest();
-        const clips = manifest.clips || [];
-        videoReel = window.HeroVideoReel.createState({ hero, mobile, reduced: RM });
-        await videoReel.prepareFirst(staticHero ? clips.slice(0, 1) : clips);
+        const clip = await window.HeroOceanLoop.loadOceanClip();
+        videoReel = window.HeroOceanLoop.createState({ hero, mobile, reduced: RM || staticHero, clip });
+        await videoReel.prepare();
         if (staticHero) videoReel.pauseAll();
       } catch {
         videoReel = null;
       }
     }
-    palette = PALETTES[0];
-    if (staticHero && videoReel && videoReel.clips[0]) {
-      const clip = videoReel.clips[0];
-      videoReel.stillFrame(wctx, size.sw, size.sh, palette, clip);
+    palette = HERO_PALETTE;
+    if (staticHero && videoReel) {
+      videoReel.stillFrame(wctx, size.sw, size.sh, palette);
+      applyVideoSoftBlur();
       applyBrandGradientMap();
       applyHeavyDither();
       composite();

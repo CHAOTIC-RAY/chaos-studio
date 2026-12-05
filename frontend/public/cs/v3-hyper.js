@@ -196,31 +196,64 @@
 
   function heroTypeMotion() {
     const hero = document.querySelector(".hero-h");
-    if (!hero || RM) return;
-    hero.querySelectorAll(".glitch, .hero-studio").forEach((node) => {
+    const section = document.querySelector(".hero");
+    if (!hero || !section || RM) return;
+    const lines = hero.querySelectorAll(".hero-ref-line, .glitch, .hero-studio");
+  lines.forEach((node, i) => {
       node.classList.add("hero-split");
       gsap.fromTo(
         node,
-        { skewX: -8, y: 48, scale: 0.92 },
+        { skewX: -6, y: 40, opacity: 0.12 },
         {
           skewX: 0,
           y: 0,
-          scale: 1,
+          opacity: 1,
           ease: "power3.out",
+          delay: i * 0.04,
+          duration: 0.9,
           scrollTrigger: {
-            trigger: hero,
-            start: "top 85%",
-            end: "bottom 55%",
-            scrub: 0.85,
+            trigger: section,
+            start: "top 88%",
+            end: "top 55%",
+            scrub: 0.65,
           },
         },
       );
     });
-    gsap.to(hero, {
-      x: () => (window.innerWidth > 900 ? 24 : 0),
+    const tag = document.querySelector(".hero-tag");
+    if (tag) {
+      gsap.fromTo(
+        tag,
+        { y: 16, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          ease: "power2.out",
+          duration: 0.7,
+          scrollTrigger: { trigger: section, start: "top 92%", once: true },
+        },
+      );
+    }
+    const stats = document.querySelectorAll(".hero-ref-stats .hero-stat");
+    stats.forEach((stat, i) => {
+      gsap.fromTo(
+        stat,
+        { y: 20, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          ease: "power2.out",
+          duration: 0.65,
+          delay: 0.08 * i,
+          scrollTrigger: { trigger: section, start: "top 85%", once: true },
+        },
+      );
+    });
+    gsap.to(".hero-ref-main", {
+      y: () => (window.innerWidth > 900 ? -12 : 0),
       ease: "none",
       scrollTrigger: {
-        trigger: ".hero",
+        trigger: section,
         start: "top top",
         end: "bottom top",
         scrub: true,

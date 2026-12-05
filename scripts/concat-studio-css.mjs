@@ -18,6 +18,7 @@ const sections = [
   "v3-hyper.css",
   "hero-generative.css",
   "hero-layout.css",
+  "hero-ref-layout.css",
   "v3-studio-bento.css",
   "v3-cinema.css",
   "why-section.css",
