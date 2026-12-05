@@ -83,8 +83,22 @@
       }
       if (studio) studio.textContent = c.hero.wordmarkLine2 || studio.textContent;
     }
-    const headline = document.querySelector(".hero .headline");
-    if (headline && c.hero?.headline) headline.innerHTML = c.hero.headline;
+    const headlineHtml = c.hero?.headline;
+    if (headlineHtml) {
+      const plain = headlineHtml.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+      const parts = plain.split(/\s+/).filter(Boolean);
+      const line1 = document.getElementById("hero-line-1");
+      const line2 = document.getElementById("hero-line-2");
+      const line3 = document.getElementById("hero-line-3") || document.querySelector(".hero .headline");
+      if (line1 && line2 && line3 && parts.length >= 3) {
+        line1.textContent = parts[0];
+        const accent = parts[1];
+        line2.innerHTML = `<span class="hl-hero-accent">${esc(accent)}</span>`;
+        line3.textContent = parts.slice(2).join(" ");
+      } else if (line3) {
+        line3.innerHTML = headlineHtml;
+      }
+    }
     const pitch = document.querySelector(".hero .pitch");
     if (pitch && c.hero?.pitch) pitch.textContent = c.hero.pitch;
     const scroll = document.querySelector(".hero-scroll-cue");
