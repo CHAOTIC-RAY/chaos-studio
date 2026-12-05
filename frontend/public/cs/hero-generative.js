@@ -5,7 +5,8 @@
   if (!canvas || !hero) return;
 
   const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const mobile = matchMedia("(max-width: 520px), (hover: none)").matches;
+  const mobile = matchMedia("(max-width: 520px)").matches;
+  const lowPower = matchMedia("(max-width: 520px), (pointer: coarse)").matches;
   const saveData = !!(navigator.connection && navigator.connection.saveData);
   const staticHero = RM || saveData;
   const LOGO = window.__LOGO_PATH__;
@@ -34,9 +35,10 @@
   /* Brand guide V3 hero — flat stops (no gradient glows); sparse #FF4444 accents */
   const BRAND_GRAD = [
     { t: 0, c: [14, 14, 15] },
-    { t: 0.35, c: [26, 26, 28] },
-    { t: 0.58, c: [63, 52, 85] },
-    { t: 0.78, c: [148, 112, 219] },
+    { t: 0.22, c: [22, 38, 58] },
+    { t: 0.48, c: [38, 72, 98] },
+    { t: 0.68, c: [93, 37, 128] },
+    { t: 0.84, c: [148, 112, 219] },
     { t: 1, c: [193, 107, 224] },
   ];
 
@@ -71,10 +73,10 @@
   const glyphPool = "mixed";
   let cellSize = 16;
   const ditherMode = "bayer";
-  let rawMix = 0.3;
-  let glyphCrush = 0.46;
-  let videoStrength = 0.42;
-  let videoBlurPx = 6;
+  let rawMix = 0.2;
+  let glyphCrush = 0.68;
+  let videoStrength = 0.88;
+  let videoBlurPx = 10;
 
   const size = { w: 0, h: 0, dpr: 1, sw: 0, sh: 0, gw: 0, gh: 0 };
 
@@ -110,7 +112,7 @@
   }
 
   function defaultCellSize() {
-    return mobile ? 16 : 22;
+    return mobile ? 14 : 20;
   }
 
   function resize() {
@@ -119,8 +121,9 @@
     size.w = Math.max(1, Math.floor(rect.width));
     size.h = Math.max(1, Math.floor(rect.height));
     size.dpr = dpr;
-    size.sw = Math.max(1, Math.floor(size.w * (mobile ? 0.72 : 0.78)));
-    size.sh = Math.max(1, Math.floor(size.h * (mobile ? 0.72 : 0.78)));
+    const scale = mobile ? 0.65 : lowPower ? 0.85 : 1;
+    size.sw = Math.max(1, Math.floor(size.w * scale));
+    size.sh = Math.max(1, Math.floor(size.h * scale));
     canvas.width = Math.floor(size.w * dpr);
     canvas.height = Math.floor(size.h * dpr);
     canvas.style.width = size.w + "px";
@@ -309,7 +312,7 @@
           }
           const L = n ? Ls / n : 0;
           const t = (B4[(gy & 3) * 4 + (gx & 3)] + 0.5) / 16;
-          const on = L / 255 > t - 0.08;
+          const on = L / 255 > t - 0.12;
           const shock = on && L > 198 && (gx + gy + sceneIndex) % 13 === 0;
           const c = shock ? ac : on ? (L > 180 ? mid : fg) : bg;
           const blend = on ? (1 - keep) * (mobile ? 0.55 : 0.72) : (1 - keep) * 0.35;
@@ -343,7 +346,7 @@
         const bx = gx * cellSize;
         const by = gy * cellSize;
         const t = (B4[(gy & 3) * 4 + (gx & 3)] + 0.5) / 16;
-        const on = L / 255 > t - 0.06;
+        const on = L / 255 > t - 0.14;
 
         if (!on) continue;
 
@@ -393,9 +396,14 @@
   }
 
   function applyHeavyDither() {
-    const src = wctx.getImageData(0, 0, size.sw, size.sh);
+    let src;
+    try {
+      src = wctx.getImageData(0, 0, size.sw, size.sh);
+    } catch {
+      return;
+    }
     const lumaGrid = sampleCellLuma(src);
-    if (!mobile) crushPixels();
+    crushPixels();
     buildGlyphField(lumaGrid);
     wctx.globalAlpha = glyphCrush;
     wctx.globalCompositeOperation = "source-over";
@@ -484,7 +492,7 @@
       if (visible && !RM) start();
       else stop();
     },
-    { threshold: [0, 0.04, 0.1], rootMargin: "0px 0px -8% 0px" },
+    { threshold: [0, 0.02, 0.08], rootMargin: "0px" },
   );
 
   async function init() {

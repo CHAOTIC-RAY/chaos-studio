@@ -21,7 +21,6 @@
 
   function onScroll() {
     if (!coarse()) return;
-    activeSection();
     let current = "studio";
     const y = scrollY + innerHeight * 0.38;
     for (const [id, sels] of Object.entries(map)) {

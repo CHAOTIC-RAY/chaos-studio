@@ -45,7 +45,7 @@ window.HeroOceanLoop = (function () {
       hero.appendChild(pool);
 
       const useWebm = canPlayWebm();
-      const srcPath = mobile ? clip.mp4 || clip.webm : useWebm ? clip.webm : clip.mp4;
+      const srcPath = useWebm ? clip.webm || clip.mp4 : clip.mp4 || clip.webm;
       const src =
         clip.version && !srcPath.includes("?")
           ? `${srcPath}?v=${clip.version}`
@@ -57,7 +57,9 @@ window.HeroOceanLoop = (function () {
         v.playsInline = true;
         v.loop = false;
         v.preload = "auto";
-        v.crossOrigin = "anonymous";
+        v.autoplay = !reduced;
+        v.setAttribute("playsinline", "");
+        v.setAttribute("webkit-playsinline", "");
         v.poster = clip.poster;
         v.src = src;
         pool.appendChild(v);
@@ -65,6 +67,9 @@ window.HeroOceanLoop = (function () {
       }
 
       const videos = [makeVideo(), makeVideo()];
+      const posterImg = new Image();
+      posterImg.decoding = "async";
+      posterImg.src = clip.poster;
       let active = 0;
       let incoming = null;
       let blending = false;
@@ -124,18 +129,22 @@ window.HeroOceanLoop = (function () {
       async function prepare() {
         const v0 = videos[0];
         await waitFirstFrame(v0);
-        if (!reduced) {
+        for (const v of videos) {
           try {
-            await v0.play();
+            v.currentTime = IN_POINT;
           } catch {
             /* */
           }
-          const v1 = videos[1];
-          v1.load();
-          await waitFirstFrame(v1);
-          v1.pause();
           try {
-            v1.currentTime = IN_POINT;
+            await v.play();
+          } catch {
+            /* */
+          }
+        }
+        if (!reduced) {
+          videos[1].pause();
+          try {
+            videos[1].currentTime = IN_POINT;
           } catch {
             /* */
           }
@@ -143,6 +152,8 @@ window.HeroOceanLoop = (function () {
           requestAnimationFrame(() => {
             loadFade = 1;
           });
+        } else {
+          videos[1].pause();
         }
       }
 
@@ -191,12 +202,20 @@ window.HeroOceanLoop = (function () {
         if (v.ended) beginCrossfade();
       }
 
+      function drawPoster(wctx, sw, sh, palette) {
+        if (posterImg.complete && posterImg.naturalWidth) {
+          drawCover(wctx, sw, sh, palette, posterImg, posterImg.naturalWidth, posterImg.naturalHeight);
+          return true;
+        }
+        return false;
+      }
+
       function drawLayer(wctx, sw, sh, palette, v) {
         if (v && v.readyState >= 2) {
           drawCover(wctx, sw, sh, palette, v, v.videoWidth || 1280, v.videoHeight || 720);
           return true;
         }
-        return false;
+        return drawPoster(wctx, sw, sh, palette);
       }
 
       function drawVideo(wctx, sw, sh, palette) {
@@ -208,16 +227,16 @@ window.HeroOceanLoop = (function () {
         const octx = off.getContext("2d");
 
         if (mix > 0 && incoming != null) {
-          drawLayer(octx, sw, sh, palette, videos[active]);
+          if (!drawLayer(octx, sw, sh, palette, videos[active])) drawPoster(octx, sw, sh, palette);
           wctx.drawImage(off, 0, 0);
           octx.clearRect(0, 0, sw, sh);
-          drawLayer(octx, sw, sh, palette, videos[incoming]);
+          if (!drawLayer(octx, sw, sh, palette, videos[incoming])) drawPoster(octx, sw, sh, palette);
           wctx.save();
           wctx.globalAlpha = mix;
           wctx.drawImage(off, 0, 0);
           wctx.restore();
-        } else {
-          drawLayer(wctx, sw, sh, palette, videos[active]);
+        } else if (!drawLayer(wctx, sw, sh, palette, videos[active])) {
+          drawPoster(wctx, sw, sh, palette);
         }
 
         const pf = reduced ? 0 : posterFade * (1 - Math.min(1, loadFade)) * 0.9;

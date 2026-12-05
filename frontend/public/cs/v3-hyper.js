@@ -220,20 +220,6 @@
         },
       );
     });
-    const tag = document.querySelector(".hero-tag");
-    if (tag) {
-      gsap.fromTo(
-        tag,
-        { y: 16, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          ease: "power2.out",
-          duration: 0.7,
-          scrollTrigger: { trigger: section, start: "top 92%", once: true },
-        },
-      );
-    }
     const stats = document.querySelectorAll(".hero-ref-stats .hero-stat");
     stats.forEach((stat, i) => {
       gsap.fromTo(

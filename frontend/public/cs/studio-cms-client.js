@@ -84,23 +84,21 @@
       if (studio) studio.textContent = c.hero.wordmarkLine2 || studio.textContent;
     }
     const headlineHtml = c.hero?.headline;
-    const line2 = document.getElementById("hero-line-2") || document.querySelector(".hero .headline");
-    if (line2 && headlineHtml) {
+    if (headlineHtml) {
       const plain = headlineHtml.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
-      const parts = plain.split(/\s+/);
+      const parts = plain.split(/\s+/).filter(Boolean);
       const line1 = document.getElementById("hero-line-1");
-      if (line1 && parts.length > 2) {
-        const mid = Math.ceil(parts.length / 2);
-        line1.textContent = parts.slice(0, mid).join(" ");
-        line2.innerHTML = headlineHtml.includes("<")
-          ? headlineHtml
-          : `${parts.slice(mid).join(" ")}`;
-      } else {
-        line2.innerHTML = headlineHtml;
+      const line2 = document.getElementById("hero-line-2");
+      const line3 = document.getElementById("hero-line-3") || document.querySelector(".hero .headline");
+      if (line1 && line2 && line3 && parts.length >= 3) {
+        line1.textContent = parts[0];
+        const accent = parts[1];
+        line2.innerHTML = `<span class="hl-hero-accent">${esc(accent)}</span>`;
+        line3.textContent = parts.slice(2).join(" ");
+      } else if (line3) {
+        line3.innerHTML = headlineHtml;
       }
     }
-    const tag = document.getElementById("hero-tag-text");
-    if (tag && c.hero?.tagline) tag.textContent = c.hero.tagline;
     const pitch = document.querySelector(".hero .pitch");
     if (pitch && c.hero?.pitch) pitch.textContent = c.hero.pitch;
     const scroll = document.querySelector(".hero-scroll-cue");
