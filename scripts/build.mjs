@@ -3,6 +3,7 @@ import { spawnSync } from "node:child_process";
 import { cpSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { buildGallerySnapshot } from "./lib/gallery-snapshot.mjs";
+import { buildUndertow } from "./build-undertow.mjs";
 
 const root = process.cwd();
 const publicDir = join(root, "frontend", "public");
@@ -11,6 +12,7 @@ const distDir = join(root, "frontend", "dist");
 rmSync(distDir, { recursive: true, force: true });
 mkdirSync(distDir, { recursive: true });
 cpSync(publicDir, distDir, { recursive: true });
+await buildUndertow(publicDir, distDir);
 
 spawnSync("node", ["scripts/concat-studio-css.mjs"], { stdio: "inherit", cwd: root });
 spawnSync("node", ["scripts/minify-studio-assets.mjs"], { stdio: "inherit", cwd: root });

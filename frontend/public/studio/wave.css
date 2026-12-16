@@ -1,0 +1,76 @@
+/* Full-screen title sequences */
+:root{--edge:clamp(24px,4.25vw,108px)}
+header{position:fixed;inset:0 0 auto;transition:background .24s,color .24s,border-color .24s;background:transparent;border-bottom:1px solid transparent}
+header .bar{height:clamp(76px,6.7vw,110px);width:calc(100% - 2 * var(--edge));max-width:none}
+header .brand{font-size:clamp(17px,1.45vw,23px)}
+header .brand img{width:1.94em;height:2.6em}
+header nav{font-size:clamp(15px,1.15vw,19px);font-weight:500}
+header .bar .pill{gap:13px}
+header.scrolled,header:has(.open){background:#0e0e0ffa;color:#fff;border-color:#ffffff21}
+header:after{height:1px}
+.cinema{height:max(590px,100svh);position:relative;isolation:isolate;overflow:hidden;background:#0c090f;color:white;--offsetY:0px}
+.take,.plate,.take canvas:not(#grains),.density,.take:after{position:absolute;inset:0;width:100%;height:100%;display:block}
+.take{isolation:isolate;overflow:hidden}
+.take canvas,.plate,.density,.take:after{pointer-events:none}
+.plate{object-fit:cover;user-select:none;z-index:-4;translate:0 var(--offsetY)}
+.density{z-index:-2}
+#tide{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.surf canvas#screen{z-index:-3;translate:0 var(--offsetY)}
+.surf .plate,.surf canvas#screen{image-rendering:auto;object-fit:cover;object-position:54% center}
+.take:after{content:"";background:url(media/grain.png);opacity:.04;mix-blend-mode:screen}
+.cinema h1{width:auto;margin:0;letter-spacing:-.045em;font-family:Syne,sans-serif}
+.lower,.city,.more,.pretitle{display:flex;align-items:center}
+.lower{position:absolute;inset:auto var(--edge) clamp(18px,3.2vh,46px);justify-content:space-between;height:54px;color:#fff}
+.city,.pretitle,.more{font:400 clamp(11px,.93vw,15px)/1.4 Mono,monospace;letter-spacing:.068em;text-transform:uppercase;gap:12px}
+.city svg{width:1.4em;height:1.4em}
+.city time{opacity:.75;letter-spacing:.02em}
+.pretitle i{width:8px;height:8px;background:#ff4949;border-radius:50%}
+.more svg{width:1.45em;height:1.45em;transition:translate .22s}
+.more{min-height:44px}
+.more:hover svg{translate:0 5px}
+/* Undertow */
+.surf .density{background:linear-gradient(#0e0717d6,transparent 28%,#0a04134a 48%,#0c0815c4 82%,#0c0815df)}
+.surf .crest{position:absolute;inset:auto var(--edge) clamp(110px,16.5vh,240px);pointer-events:none;translate:0 var(--titleY,0px)}
+.crest .pretitle{margin:0 0 1.8vw .38vw;text-shadow:0 1px 3px #100517,0 0 9px #140e1c}
+.crest .huge{display:block;font-size:19.14vw;line-height:.78;letter-spacing:-.032em;margin-left:-.26vw;color:#fff;text-shadow:0 3px 28px #130b161a}
+.matrix{position:relative;display:block;width:49%;margin:1.55vw 0 0 auto}
+.matrix img{visibility:hidden;margin:0;width:100%}
+#grains{position:absolute;width:148%;height:470%;left:-39%;top:-212%}
+.crest p{position:absolute;bottom:.12vw;left:.35vw;font-size:clamp(16px,1.51vw,30px);line-height:1.25;letter-spacing:-.022em}
+@media(min-width:761px) and (min-aspect-ratio:2/1){
+ .surf .crest{bottom:16%}
+ .crest .huge{font-size:min(19.14vw,43vh)}
+ .matrix{width:min(49%,106vh)}
+}
+@media(max-width:1150px){
+ .city,.more{gap:7px;font-size:11px}
+ .city time{display:none}
+ .crest p{font-size:1.75vw}
+}
+@media(max-width:760px){
+ :root{--edge:clamp(18px,5vw,30px)}
+ header .bar{height:68px}
+ header nav{left:calc(-1 * var(--edge))}
+ header .brand{font-size:14px}
+ .cinema{height:max(595px,100svh)}
+ .lower{height:46px;bottom:max(15px,env(safe-area-inset-bottom))}
+ .more{margin-left:auto;justify-content:center;text-align:center;letter-spacing:.015em;gap:7px}
+ .surf .plate,.surf canvas#screen{object-position:46% center;top:max(60px,calc(33% - 39vw));height:min(46%,78vw);mask-image:linear-gradient(transparent,black 11%,black 78%,transparent)}
+ .surf .density{background:linear-gradient(180deg,#0e0717ac,transparent 23%,transparent 46%,#10071c9c 60%,#11091bee 87%)}
+ .surf .crest{bottom:clamp(106px,15svh,166px)}
+ .crest .huge{font-size:18.8vw}
+ .crest .pretitle{font-size:clamp(10px,2.6vw,13px);gap:8px}
+ .crest .pretitle{margin-bottom:20px}
+ .matrix{width:99%;margin:3.25vw 0 0}
+ .crest p{position:relative;margin-top:clamp(22px,3.65svh,44px);font-size:clamp(15px,4.2vw,21px);line-height:1.38}
+}
+
+@media(max-width:375px){
+ .crest p{font-size:14px}
+}
+
+
+@media(max-width:760px){.city time{display:inline}.city,.more{font-size:clamp(10px,2.75vw,13px)}}
+@media(max-width:355px){.city time{display:none}}
+
+@media(min-width:761px) and (max-aspect-ratio: 1/1){.surf .plate,.surf canvas#screen{top:7%;height:62%;object-position:50% center;mask-image:linear-gradient(transparent,black 10%,black 80%,transparent)}}
