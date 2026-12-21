@@ -21,8 +21,8 @@ function dueDate(d){
  return dt.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})
 }
 function drawInvoice(d,studio,theme,scale,images){
- const W=840,H=1188,ink='#161518',lav='#d690e8',plum='#28122c',red='#ee3935',light='#f8f7f5';
- const night=theme===2,warm=theme===1,bg=night?'#121215':warm?'#f6f1e8':'#ffffff',fg=night?light:ink,muted=night?'#bfb8c7':'#605c65',rule=night?'#424145':'#d5d1d6',accent=night?lav:warm?'#b6312b':'#79318e';
+ const W=840,H=1188,ink='#161518',lav='#d690e8',plum='#28122c',red='#d22140',purple='#c16be0',light='#f8f7f5';
+ const night=theme===2,warm=theme===1,bg=night?'#121215':warm?'#f6f1e8':'#ffffff',fg=night?light:ink,muted=night?'#bfb8c7':'#605c65',rule=night?'#424145':'#d5d1d6',accent=night?lav:warm?'#ad1938':'#79318e';
  const pages=[],bill=calculate(d);let c,y;
  function rect(x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h)}
  function face(size,font){c.font=(font==='Syne'?'800 ':font==='bold'?'bold ':font==='mid'?'500 ':'400 ')+size+'px '+(['bold','mid'].includes(font)?'DM':font)+',Arial,sans-serif'}
@@ -73,8 +73,8 @@ function drawInvoice(d,studio,theme,scale,images){
     brand(52,61,35,light,lav);text('INVOICE',50,210,99,light,'Anton');
     text(d.number,344,207,17,lav,'Mono','left',146)
    }else if(warm){
-    rect(52,40,736,5,ink);mark(53,65,43,red);brand(112,96,31,ink,ink);label('Billing document',788,88,muted,'right');
-    text('invoice',48,219,84,ink,'Syne');rect(525,201,16,16,red);text(d.number,788,216,19,ink,'Mono','right',224)
+    rect(52,40,736,5,ink);mark(53,65,43,purple);brand(112,96,31,ink,ink);label('Billing document',788,88,muted,'right');
+    text('invoice',48,219,84,ink,'Syne');rect(525,201,16,16,purple);text(d.number,788,216,19,ink,'Mono','right',224)
    }else{
     rect(0,0,W,208,lav);mark(54,38,91,ink);text('INVOICE',788,165,156,ink,'Anton','right');
     rect(0,208,W,53,'#28232c');label('Chaos Studio',52,240,light);text(d.number,788,242,19,lav,'Mono','right',425)

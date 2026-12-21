@@ -8,7 +8,7 @@ const units=['Item','Hour','Project'],presets=['Custom jersey design','Print-rea
 const blank=()=>({desc:'',qty:'1',unit:'Item',rate:''});
 const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Indian/Maldives'}).format(new Date());
 const studioDefaults={name:'Chaos Studio',place:'Malé, Maldives',phone:'+960 9401011',bank:'',owner:'',account:'',note:'Thank you for choosing Chaos Studio. We appreciate your business!'};
-let state={studio:{...studioDefaults},docs:[],id:null,style:0},readOnly=false;
+let state={studio:{...studioDefaults},docs:[],id:null,style:1},readOnly=false;
 try{const raw=localStorage.getItem(key);if(raw)state=JSON.parse(raw)}catch{readOnly=true}
 let images,active=state.docs.find(x=>x.id===state.id),timer,toastTimer,ready=false;
 function toast(msg){
@@ -133,7 +133,7 @@ async function readBank(file){
 function gallery(){
  if(!ready)return toast('Loading artwork…');
  const sample={...make(),client:'Example Client',contact:'Malé, Maldives',number:'INV-261221-01',date:'2026-12-21',due:'Within 24 hours',discount:'500',items:[{desc:'Custom jersey design\nFour print-ready variations',unit:'Item',qty:'4',rate:'200'},{desc:'Photo and video shoot\nStudio session',unit:'Hour',qty:'2.5',rate:'1000'},{desc:'Social media artwork',unit:'Item',qty:'3',rate:'250'}],note:studioDefaults.note};
- const descriptions=['A plum masthead and dotted studio artwork on white.','Warm paper, red accents and a low-ink layout.','A lilac headline on a dark page for digital delivery.'];
+ const descriptions=['A plum masthead and dotted studio artwork on white.','Warm paper with a purple header detail and cherry-red totals.','A lilac headline on a dark page for digital delivery.'];
  modal('Invoice designs','<p>Sample invoice · Choose a style to apply it to your own details.</p><div class="cards">'+themes.map((t,i)=>'<article><div></div><h3>'+t+'</h3><p>'+descriptions[i]+'</p><button class="primary" data-do="style" data-id="'+i+'">Use '+t+'</button></article>').join('')+'</div>','gallery');
  $$('.cards article div').forEach((el,i)=>{
   let page=drawInvoice(sample,{...studioDefaults,bank:'Bank of Maldives',owner:'Example account',account:'•••• •••• ••••'},i,1.2,images)[0];el.append(page);
