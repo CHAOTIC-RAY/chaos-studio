@@ -39,3 +39,12 @@ dialog.zoom{width:min(920px,96vw)}dialog.zoom #panel{display:block;overflow:auto
 body[data-view=edit] aside,body[data-view=preview] .fields,.proofbar{display:none}aside{position:static}.styles button{font-size:14px}#paper,#paper canvas{max-height:none}.action b{font-size:18px}.action .primary{min-width:0;font-size:14px;padding:0 14px;min-height:48px}.action{padding-top:11px;padding-bottom:calc(11px + env(safe-area-inset-bottom))}
 input,select,textarea{padding:10px}#panel{padding:16px}.dhead{padding:10px 14px 10px 18px}.dhead h2{font-size:18px}.item .row input,.item .row select{padding:6px}dialog.zoom canvas{width:730px;max-width:none}dialog{max-height:93dvh}.row{gap:12px 9px}}
 @media(max-width:374px){.top .plain{padding:0 6px}.save{font-size:10px}.action b{font-size:15px}.action .primary{padding:0 9px}section{padding:13px}.row{grid-template-columns:1fr}.item .row{gap:6px}.brand span{font-size:18px}.brand span img{width:75px}}
+
+.brand span{display:grid;grid-template-columns:max-content;font-size:21px;letter-spacing:0}
+.brand span img{width:0;min-width:100%}
+.styles button{min-width:0;gap:5px;font-size:13px}
+.styles button:last-child:before{background:linear-gradient(135deg,#faf7f0 45%,#c16be0 45%)}
+.cards{grid-template-columns:repeat(2,minmax(0,1fr));max-width:980px;margin:auto}
+.cards article:last-child{order:-1}
+@media(max-width:940px){.styles{display:grid;grid-template-columns:1fr 1fr}.cards{grid-template-columns:minmax(0,1fr);max-width:510px}.brand span{font-size:18px}}
+@media(max-width:380px){.brand span{font-size:15px}.top{gap:3px}}

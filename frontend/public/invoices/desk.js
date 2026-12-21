@@ -7,8 +7,8 @@ const key='chaos.invoice.v1',dialog=$('#dialog'),panel=$('#panel');
 const units=['Item','Hour','Project'],presets=['Custom jersey design','Print-ready artwork','Photo / video shoot','Brand identity','Social media design','Revision'];
 const blank=()=>({desc:'',qty:'1',unit:'Item',rate:''});
 const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Indian/Maldives'}).format(new Date());
-const studioDefaults={name:'Chaos Studio',place:'Malé, Maldives',phone:'+960 9401011',bank:'',owner:'',account:'',note:'Thank you for choosing Chaos Studio. We appreciate your business!'};
-let state={studio:{...studioDefaults},docs:[],id:null,style:1},readOnly=false;
+const studioDefaults={name:'CHAOS Studio',place:'Malé, Maldives',phone:'+960 9401011',bank:'',owner:'',account:'',note:'Thank you for choosing CHAOS Studio. We appreciate your business!'};
+let state={studio:{...studioDefaults},docs:[],id:null,style:3},readOnly=false;
 try{const raw=localStorage.getItem(key);if(raw)state=JSON.parse(raw)}catch{readOnly=true}
 let images,active=state.docs.find(x=>x.id===state.id),timer,toastTimer,ready=false;
 function toast(msg){
@@ -86,9 +86,9 @@ function historyList(){
   try{
    const f=e.target.files[0];if(!f)return;if(f.size>5000000)throw Error();
    const v=JSON.parse(await f.text());
-   if(!v.studio||Object.keys(studioDefaults).some(k=>typeof v.studio[k]!=='string')||![0,1,2].includes(v.style)||!Array.isArray(v.docs))throw Error();
+   if(!v.studio||Object.keys(studioDefaults).some(k=>typeof v.studio[k]!=='string')||![0,1,2,3].includes(v.style)||!Array.isArray(v.docs))throw Error();
    for(const a of v.docs){
-    if(!a||Object.keys(make()).some(k=>k!=='items'&&k!=='theme'&&typeof a[k]!=='string')||![0,1,2].includes(a.theme)||!['USD','MVR','GBP','EUR','AED','INR'].includes(a.currency)||!Array.isArray(a.items)||a.items.length<1||a.items.length>60||a.items.some(i=>!units.includes(i.unit)||Object.keys(blank()).some(k=>typeof i[k]!=='string'||i[k].length>600)))throw Error()
+    if(!a||Object.keys(make()).some(k=>k!=='items'&&k!=='theme'&&typeof a[k]!=='string')||![0,1,2,3].includes(a.theme)||!['USD','MVR','GBP','EUR','AED','INR'].includes(a.currency)||!Array.isArray(a.items)||a.items.length<1||a.items.length>60||a.items.some(i=>!units.includes(i.unit)||Object.keys(blank()).some(k=>typeof i[k]!=='string'||i[k].length>600)))throw Error()
    }
    if(!confirm('Replace local invoices and settings with this backup?'))return;
    localStorage.setItem(key,JSON.stringify(v));location.reload()
@@ -97,7 +97,7 @@ function historyList(){
 }
 function settings(){
  const labels={name:'Studio name',place:'Location',phone:'Contact',bank:'Bank',owner:'Account name',account:'Account number',note:'Default note for new invoices'};
- modal('Studio settings','<p>Studio and bank details apply to all invoices in this browser. No uploads.</p><button class="border" data-do="import">Import payment details from PDF</button><input type="file" id="pdf" hidden accept=".pdf,application/pdf"><p class="hint">Choose your Chaos Studio spreadsheet PDF to fill in the bank fields, then check them before saving.</p>'+
+ modal('Studio settings','<p>Studio and bank details apply to all invoices in this browser. No uploads.</p><button class="border" data-do="import">Import payment details from PDF</button><input type="file" id="pdf" hidden accept=".pdf,application/pdf"><p class="hint">Choose your CHAOS Studio spreadsheet PDF to fill in the bank fields, then check them before saving.</p>'+
  Object.entries(labels).map(([k,title])=>'<label>'+title+'<input maxlength="'+(k==='note'?400:72)+'" id="s-'+k+'" value="'+esc(state.studio[k])+'"></label>').join('')+'<button data-do="apply" class="primary">Save settings</button>');
  $('#pdf').onchange=async e=>{
   const file=e.target.files[0];if(!file)return;
@@ -133,7 +133,7 @@ async function readBank(file){
 function gallery(){
  if(!ready)return toast('Loading artwork…');
  const sample={...make(),client:'Example Client',contact:'Malé, Maldives',number:'INV-261221-01',date:'2026-12-21',due:'Within 24 hours',discount:'500',items:[{desc:'Custom jersey design\nFour print-ready variations',unit:'Item',qty:'4',rate:'200'},{desc:'Photo and video shoot\nStudio session',unit:'Hour',qty:'2.5',rate:'1000'},{desc:'Social media artwork',unit:'Item',qty:'3',rate:'250'}],note:studioDefaults.note};
- const descriptions=['A plum masthead and dotted studio artwork on white.','Warm paper with a purple header detail and cherry-red totals.','A lilac headline on a dark page for digital delivery.'];
+ const descriptions=['A plum masthead and dotted studio artwork on white.','Warm paper with a purple header detail and cherry-red totals.','A lilac headline on a dark page for digital delivery.','Warm paper, a purple halftone wave and a plum total.'];
  modal('Invoice designs','<p>Sample invoice · Choose a style to apply it to your own details.</p><div class="cards">'+themes.map((t,i)=>'<article><div></div><h3>'+t+'</h3><p>'+descriptions[i]+'</p><button class="primary" data-do="style" data-id="'+i+'">Use '+t+'</button></article>').join('')+'</div>','gallery');
  $$('.cards article div').forEach((el,i)=>{
   let page=drawInvoice(sample,{...studioDefaults,bank:'Bank of Maldives',owner:'Example account',account:'•••• •••• ••••'},i,1.2,images)[0];el.append(page);
