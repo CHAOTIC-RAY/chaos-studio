@@ -4,6 +4,7 @@ const icons={history:'M3 5v5h5 M3 10a9 9 0 1 1 1 7 M12 7v5l3 2',settings:'M4 7h8
 const icon=id=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+icons[id]+'"/></svg>';
 $$('[data-icon]').forEach(e=>e.innerHTML=icon(e.dataset.icon));
 const key='chaos.invoice.v1',dialog=$('#dialog'),panel=$('#panel');
+const order=[4,5,6,3,1,0,2];
 const units=['Item','Hour','Project'],presets=['Custom jersey design','Print-ready artwork','Photo / video shoot','Brand identity','Social media design','Revision'];
 const blank=()=>({desc:'',qty:'1',unit:'Item',rate:''});
 const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Indian/Maldives'}).format(new Date());
@@ -39,7 +40,7 @@ function renderPaper(){
  const pages=drawInvoice(active,state.studio,active.theme,1,images);
  $('#paper').replaceChildren(...pages);
  $('#count').textContent='A4  /  '+pages.length+(pages.length===1?' page':' pages');
- $$('.styles button').forEach((e,i)=>e.setAttribute('aria-pressed',i===active.theme))
+ $$('.styles button').forEach((e,i)=>e.setAttribute('aria-pressed',Number(e.dataset.id)===active.theme))
 }
 function listItems(){
  $('#items').innerHTML=active.items.map((v,i)=>`<div class="item" data-idx="${i}"><label>Service ${i+1}<textarea rows="2" data-prop="desc" maxlength="600" placeholder="Describe the work">${esc(v.desc)}</textarea></label>
@@ -55,7 +56,7 @@ function fill(){
  $('#payment').textContent=state.studio.account?state.studio.bank+' · •••• '+state.studio.account.slice(-4):'Add bank details or import them from your invoice PDF.';
  listItems();renderPaper()
 }
-$('.styles').innerHTML=themes.map((s,i)=>'<button data-do="style" data-id="'+i+'">'+s+'</button>').join('');
+$('.styles').innerHTML=order.map(i=>'<button data-do="style" data-id="'+i+'">'+themes[i]+'</button>').join('');
 document.addEventListener('input',e=>{
  const el=e.target;
  if(el.dataset.f){
@@ -86,9 +87,9 @@ function historyList(){
   try{
    const f=e.target.files[0];if(!f)return;if(f.size>5000000)throw Error();
    const v=JSON.parse(await f.text());
-   if(!v.studio||Object.keys(studioDefaults).some(k=>typeof v.studio[k]!=='string')||![0,1,2,3].includes(v.style)||!Array.isArray(v.docs))throw Error();
+   if(!v.studio||Object.keys(studioDefaults).some(k=>typeof v.studio[k]!=='string')||![0,1,2,3,4,5,6].includes(v.style)||!Array.isArray(v.docs))throw Error();
    for(const a of v.docs){
-    if(!a||Object.keys(make()).some(k=>k!=='items'&&k!=='theme'&&typeof a[k]!=='string')||![0,1,2,3].includes(a.theme)||!['USD','MVR','GBP','EUR','AED','INR'].includes(a.currency)||!Array.isArray(a.items)||a.items.length<1||a.items.length>60||a.items.some(i=>!units.includes(i.unit)||Object.keys(blank()).some(k=>typeof i[k]!=='string'||i[k].length>600)))throw Error()
+    if(!a||Object.keys(make()).some(k=>k!=='items'&&k!=='theme'&&typeof a[k]!=='string')||![0,1,2,3,4,5,6].includes(a.theme)||!['USD','MVR','GBP','EUR','AED','INR'].includes(a.currency)||!Array.isArray(a.items)||a.items.length<1||a.items.length>60||a.items.some(i=>!units.includes(i.unit)||Object.keys(blank()).some(k=>typeof i[k]!=='string'||i[k].length>600)))throw Error()
    }
    if(!confirm('Replace local invoices and settings with this backup?'))return;
    localStorage.setItem(key,JSON.stringify(v));location.reload()
@@ -133,10 +134,10 @@ async function readBank(file){
 function gallery(){
  if(!ready)return toast('Loading artwork…');
  const sample={...make(),client:'Example Client',contact:'Malé, Maldives',number:'INV-261221-01',date:'2026-12-21',due:'Within 24 hours',discount:'500',items:[{desc:'Custom jersey design\nFour print-ready variations',unit:'Item',qty:'4',rate:'200'},{desc:'Photo and video shoot\nStudio session',unit:'Hour',qty:'2.5',rate:'1000'},{desc:'Social media artwork',unit:'Item',qty:'3',rate:'250'}],note:studioDefaults.note};
- const descriptions=['A plum masthead and dotted studio artwork on white.','Warm paper with a purple header detail and cherry-red totals.','A lilac headline on a dark page for digital delivery.','Warm paper, a purple halftone wave and a plum total.'];
- modal('Invoice designs','<p>Sample invoice · Choose a style to apply it to your own details.</p><div class="cards">'+themes.map((t,i)=>'<article><div></div><h3>'+t+'</h3><p>'+descriptions[i]+'</p><button class="primary" data-do="style" data-id="'+i+'">Use '+t+'</button></article>').join('')+'</div>','gallery');
+ const descriptions=['A plum masthead and dotted studio artwork on white.','Warm paper with a purple header detail and cherry-red totals.','A lilac headline on a dark page for digital delivery.','Warm paper, a purple halftone wave and a plum total.','Lilac orbital artwork with payment details beside the balance.','A vertical title, a wide total and room for bank details.','The amount due comes first in a racing-inspired header.'];
+ modal('Invoice designs','<p>Sample invoice · Choose a style to apply it to your own details.</p><div class="cards">'+order.map(i=>'<article><div></div><h3>'+themes[i]+'</h3><p>'+descriptions[i]+'</p><button class="primary" data-do="style" data-id="'+i+'">Use '+themes[i]+'</button></article>').join('')+'</div>','gallery');
  $$('.cards article div').forEach((el,i)=>{
-  let page=drawInvoice(sample,{...studioDefaults,bank:'Bank of Maldives',owner:'Example account',account:'•••• •••• ••••'},i,1.2,images)[0];el.append(page);
+  i=order[i];let page=drawInvoice(sample,{...studioDefaults,bank:'Bank of Maldives',owner:'Example account',account:'•••• •••• ••••'},i,1,images)[0];el.append(page);
   page.onclick=()=>{modal(themes[i]+' · Sample','<button class="link" data-do="designs">All designs</button>','zoom');panel.append(page);page.onclick=null}
  })
 }

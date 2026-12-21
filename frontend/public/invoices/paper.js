@@ -1,5 +1,5 @@
 'use strict';
-const themes=['Plum','Paper','Afterdark','Signature'];
+const themes=['Plum','Paper','Afterdark','Signature','Orbit','Margin','Velocity'];
 const money=c=>(c/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 function calculate(d){
  const lines=d.items.map(v=>Math.round(Math.round(Number(v.rate)*100)*Math.round(Number(v.qty)*100)/100));
@@ -51,8 +51,8 @@ function drawInvoice(d,studio,theme,scale,images){
   c.drawImage(temp,x,y,w,h)
  }
  function brand(x,y,sz,col,sub){
-  face(sz,'Syne');let w=c.measureText('CHAOS').width;
-  text('CHAOS',x,y,sz,col,'Syne');mark(x+1,y+7,w-2,sub,1)
+  face(sz,'Syne');const m=c.measureText('CHAOS'),h=m.actualBoundingBoxAscent||sz*.67;
+  text('CHAOS',x,y,sz,col,'Syne');mark(x+m.width+sz*.4,y-h,8.21*h,sub,1)
  }
  function dots(x,y,w,h,col){
   c.fillStyle=col;
@@ -66,7 +66,7 @@ function drawInvoice(d,studio,theme,scale,images){
   const cap=(s,x,y,align='left',color=soft)=>text(s.toUpperCase(),x,y,14,color,'Mono',align);
   function wordmark(x,y,k){
    c.save();c.translate(x,y);c.scale(k,k);
-   mark(0,0,46,purple);brand(60,33,30,black,black);c.restore()
+   brand(0,33,28,black,black);c.restore()
   }
   function ribbon(){
    // Each row follows a sweeping curve across the trimmed top-right corner.
@@ -167,14 +167,191 @@ function drawInvoice(d,studio,theme,scale,images){
   }
   pages.forEach((p,i)=>{
    c=p.getContext('2d');rect(52,1112,736,1.5,black);
-   rect(52,1141,10,10,berry);
-   text((studio.name||'CHAOS STUDIO').toUpperCase(),74,1152,15,black,'Mono','left',184);
+   mark(52,1123,32,purple);
+   text((studio.name||'CHAOS STUDIO').toUpperCase(),97,1152,15,black,'Mono','left',184);
    text(studio.place,280,1152,16,soft,'DM','left',190);
    text(studio.phone,490,1152,16,black,'mid','left',205);
    text((i+1)+' / '+pages.length,788,1152,14,soft,'Mono','right',77)
   });return pages
  }
  if(theme===3)return signature();
+  function editions(){
+  const orbit=theme===4, margin=theme===5, speed=theme===6;
+  const paper=orbit?'#faf7f1':margin?'#fffefa':'#fcfaf8',black='#19151b',soft='#625966',
+   line='#d8d2d8',cherry='#D3143D',orchid='#dca2f0',lilypad='#eedcf4',violet='#74418a';
+  const L=margin?193:52,R=788,w=R-L,limit=1080,qty=margin?508:459,rate=margin?629:607;
+  const title=(s,x,b,color=soft,a='left',size=14)=>text(s.toUpperCase(),x,b,size,color,'Mono',a);
+  function flare(x,b,r,hue,n=12){
+   c.save();c.translate(x,b);c.fillStyle=hue;
+   for(let i=0;i<n;i++){c.rotate(Math.PI*2/n);c.fillRect(-.094*r,-r,.188*r,r)}c.restore()
+  }
+  function orbitArt(){
+   c.save();c.beginPath();c.rect(395,0,445,284);c.clip();
+   c.lineWidth=1.85;c.strokeStyle=plum;
+   for(let i=0;i<33;i++){
+    const a=i/32;
+    c.beginPath();c.ellipse(662+49*Math.sin(a*3.14),144-52*a,218-26*a,60+40*a,-1.09+a*1.54,0,Math.PI*2);c.stroke()
+   }
+   c.restore();flare(452,65,30,cherry)
+  }
+  function speedArt(){
+   c.save();c.beginPath();c.rect(478,0,362,302);c.clip();
+   c.transform(1,0,-.48,1,0,0);
+   for(const [x,b,len,hue] of [[624,218,10,cherry],[647,118,30,lav],[687,-20,93,purple],[794,166,86,orchid],[794,-1,86,cherry],[891,81,57,purple],[965,-8,70,cherry]]){
+    rect(x,b,len,x===794&&b<0?154:330,hue)
+   }
+   c.restore()
+  }
+  function clientBlock(top,width){
+   title('Billed to',L,top);
+   let cursor=top+35;
+   for(let s of wrap(d.client||'Client name',width,25)){
+    text(s,L,cursor,25,black,'bold','left',width);cursor+=29
+   }
+   if(d.contact.trim())for(let s of wrap(d.contact.trim().replace(/\n+/g,'\n'),width,17)){
+    text(s,L,cursor,17,soft,'DM','left',width);cursor+=22
+   }
+   return cursor
+  }
+  function dates(top,x){
+   title('Issued',x,top);text(formatDate(d.date),R,top+1,17,black,'mid','right',R-x-74);
+   rect(x,top+18,R-x,1,line);title('Due',x,top+49);
+   text(dueDate(d),R,top+50,18,black,'bold','right',R-x-56)
+  }
+  function sidebar(){
+   rect(0,0,146,H,orchid);
+   c.save();c.translate(115,655);c.rotate(-Math.PI/2);
+   text('INVOICE',0,0,107,black,'Anton');
+   face(107,'Anton');rect(c.measureText('INVOICE').width+9,-18,18,18,cherry);
+   c.restore();
+   for(let r=0;r<39;r++)for(let k=0;k<12;k++){
+    const z=Math.max(0,(r-5*Math.sin(k*.6+r*.14))/40);
+    c.beginPath();c.arc(8+12*k,730+r*12,Math.min(5.7,.1+5.25*z*z),0,Math.PI*2);c.fillStyle=plum;c.fill()
+   }
+   flare(73,78,38,cherry,10)
+  }
+  function topPage(){
+   if(orbit){
+    rect(0,0,W,284,orchid);orbitArt();brand(52,65,24,plum,plum);
+    text('INVOICE',48,221,132,plum,'Anton','left',378);
+    text(d.number,54,258,17,plum,'Mono','left',363);
+    let bottom=clientBlock(333,319);
+    title('Issued',415,333);title('Due',605,333);
+    text(formatDate(d.date),415,368,19,black,'mid','left',166);
+    text(dueDate(d),605,368,19,black,'bold','left',183);
+    rect(605,385,38,4,cherry);y=Math.max(429,bottom+20)
+   }else if(margin){
+    brand(L,73,24,black,black);text(d.number,R,72,16,black,'Mono','right',282);
+    rect(L,107,w,2,black);
+    let bottom=clientBlock(155,308);
+    dates(156,540);
+    y=Math.max(273,bottom+32)
+   }else{
+    rect(0,0,W,302,plum);speedArt();brand(L,66,24,paper,lav);
+    title('Invoice',52,127,lav,'left',16);text(d.number,152,127,16,paper,'Mono','left',333);
+    text(money(bill.total),48,234,96,paper,'Anton','left',428);
+    text('TOTAL DUE  /  '+d.currency,L,273,17,lav,'Mono');
+    const bottom=clientBlock(352,380);dates(353,494);
+    y=Math.max(446,bottom+20)
+   }
+  }
+  function page(table=true){
+   let p=document.createElement('canvas');p.width=Math.round(W*scale);p.height=Math.round(H*scale);
+   p.setAttribute('role','img');p.setAttribute('aria-label',themes[theme]+' invoice page '+(pages.length+1));pages.push(p);
+   c=p.getContext('2d',{alpha:false});c.scale(p.width/W,p.height/H);
+   rect(0,0,W,H,paper);if(margin)sidebar();
+   if(pages.length===1)topPage();
+   else{brand(L,67,22,black,black);text(d.number,R,67,16,black,'Mono','right',w-270);y=107}
+   if(table){
+    if(speed)rect(L,y,w,44,lilypad);
+    else {rect(L,y,w,margin?2:1.75,black);rect(L,y+43,w,1,margin?black:line)}
+    title('Service',L+(speed?14:0),y+28,black);
+    title('Qty',qty,y+28,black,'right');title('Rate',rate,y+28,black,'right');
+    title('Amount / '+d.currency,R-(speed?14:0),y+28,black,'right');
+    y+=44
+   }
+  }
+  page();
+  const payment=[['Bank',studio.bank],['Account name',studio.owner],['Account no.',studio.account]].filter(pair=>pair[1]);
+  const amounts=[['Subtotal',bill.subtotal],...(bill.discount?[['Discount',-bill.discount]]:[]),...(bill.tax?[['Tax ('+d.tax+'%)',bill.tax]]:[])];
+  const note=d.note.trim()?wrap(d.note.trim(),w-15,16.5):[];
+  const detailsH=payment.length?34+payment.length*29:0;
+  const subH=amounts.length*28,bankH=margin&&payment.length?168:detailsH;
+  const core=margin?subH+142+bankH:orbit?Math.max(subH+137,detailsH+24):Math.max(subH+120,detailsH+22);
+  const summary=core+(note.length?32+Math.min(note.length,6)*22:0);
+  const descW=qty-L-(speed?103:82),rowPad=margin?41:29;
+  d.items.forEach((item,i)=>{
+   let lines=wrap(item.desc||'Service description',descW,18),first=true;
+   while(lines.length){
+    const h=rowPad+23*lines.length,free=limit-y,last=i===d.items.length-1;
+    if((h<=limit-151&&h>free)||(last&&h+summary<=limit-151&&h+summary>free)||rowPad+46>free)page();
+    const chunk=lines.splice(0,Math.max(1,Math.floor((limit-y-rowPad)/23)));
+    const baseline=y+Math.round(rowPad/2)+18;
+    if(first){
+     text(item.qty+(item.unit==='Hour'?' h':''),qty,baseline,17,black,'DM','right',68);
+     text(money(Math.round(Number(item.rate)*100)),rate,baseline,17,black,'DM','right',rate-qty-13);
+     text(money(bill.lines[i]),R-(speed?14:0),baseline,18,black,'bold','right',R-rate-26)
+    }
+    chunk.forEach((s,j)=>text(s,L+(speed?14:0),baseline+23*j,first&&!j?18:16.5,first&&!j?black:soft,first&&!j?'bold':'DM','left',descW));
+    y+=chunk.length*23+rowPad;rect(L,y,w,1,line);first=false
+   }
+  });
+  if(y+summary>limit)page(false);
+  const top=y;
+  const sumsX=margin?491:482;
+  let sy=y+37;
+  for(let [key,v] of amounts){
+   text(key,sumsX,sy,16.5,soft);text(money(v),R,sy,17,black,'mid','right',175);sy+=28
+  }
+  if(margin){
+   rect(L,sy-2,w,2,black);
+   title('Total due',L,sy+50,black);
+   text(d.currency+' '+money(bill.total),R,sy+53,36,black,'Syne','right',466);
+   rect(L,sy+79,w,5,cherry);
+   if(payment.length){
+    let by=sy+119;title('Payment details',L,by,black);
+    payment.forEach(([label,v],i)=>{
+     text(label,L,by+32+i*28,16,soft);text(v,L+170,by+32+i*28,17,black,i===2?'Mono':'mid','left',w-170)
+    })
+   }
+  }else{
+   if(payment.length){
+    title('Payment details',L,top+37,black);
+    payment.forEach(([k,v],i)=>{
+     text(k,L,top+70+i*28,15.5,soft);
+     text(v,L+125,top+70+i*28,16.5,black,i===2?'Mono':'mid','left',268)
+    })
+   }
+   if(orbit){
+    rect(sumsX,sy-1,R-sumsX,2,black);
+    title('Total due  /  '+d.currency,sumsX,sy+27,black);
+    text(money(bill.total),R,sy+69,39,black,'Syne','right',R-sumsX);
+   }else{
+    rect(sumsX,sy-1,R-sumsX,61,plum);
+    text(d.currency,sumsX+14,sy+37,16,orchid,'Mono');
+    text(money(bill.total),R-14,sy+39,29,paper,'Syne','right',232)
+   }
+  }
+  y=top+core;
+  if(note.length){
+   rect(L,y+5,w,1,line);y+=37;
+   for(let s of note){
+    if(y>limit){page(false);y+=16}
+    text(s,L,y,16.5,soft);y+=22
+   }
+  }
+  pages.forEach((p,i)=>{
+   c=p.getContext('2d');
+   if(speed)rect(0,1105,W,83,plum);else rect(L,1105,w,1.4,black);
+   const col=speed?paper:black;
+   mark(L,1123,34,speed?lav:margin?purple:plum);
+   text((studio.name||'CHAOS STUDIO').toUpperCase(),L+49,1152,14,col,'Mono','left',margin?122:170);
+   text(studio.place,L+(margin?197:250),1152,15,col,'DM','left',margin?138:183);
+   text(studio.phone,L+(margin?355:458),1152,15,col,'mid','left',margin?143:174);
+   text((i+1)+' / '+pages.length,R,1152,14,col,'Mono','right',73)
+  });return pages
+ }
+ if(theme>=4&&theme<=6)return editions();
  function create(){
   let page=document.createElement('canvas');page.width=Math.round(W*scale);page.height=Math.round(H*scale);
   page.setAttribute('aria-label',themes[theme]+' invoice page '+(pages.length+1));page.setAttribute('role','img');
@@ -183,15 +360,15 @@ function drawInvoice(d,studio,theme,scale,images){
    brand(52,64,30,fg,accent);text(d.number,788,65,22,fg,'Mono','right',440);y=124
   }else{
    if(theme===0){
-    rect(0,0,W,243,plum);dots(496,1,348,241,'#793595');mark(617,-38,211,lav);
-    brand(52,61,35,light,lav);text('INVOICE',50,210,99,light,'Anton');
+    rect(0,0,W,243,plum);dots(496,1,348,241,'#793595');
+    brand(52,68,26,light,light);text('INVOICE',50,210,99,light,'Anton');
     text(d.number,344,207,17,lav,'Mono','left',146)
    }else if(warm){
-    rect(52,40,736,5,ink);mark(53,65,43,purple);brand(112,96,31,ink,ink);label('Billing document',788,88,muted,'right');
+    rect(52,40,736,5,ink);brand(52,99,25,ink,ink);label('Billing document',788,88,muted,'right');
     text('invoice',48,219,84,ink,'Syne');rect(525,201,16,16,purple);text(d.number,788,216,19,ink,'Mono','right',224)
    }else{
-    rect(0,0,W,208,lav);mark(54,38,91,ink);text('INVOICE',788,165,156,ink,'Anton','right');
-    rect(0,208,W,53,'#28232c');label('Chaos Studio',52,240,light);text(d.number,788,242,19,lav,'Mono','right',425)
+    rect(0,0,W,208,lav);text('INVOICE',788,165,156,ink,'Anton','right');
+    rect(0,208,W,53,'#28232c');brand(52,242,20,light,light);text(d.number,788,242,19,lav,'Mono','right',425)
    }
    let top=night?305:284;
    label('Billed to',52,top,accent);label('Issued by',449,top,accent);
@@ -245,7 +422,7 @@ function drawInvoice(d,studio,theme,scale,images){
  for(const s of note){reserve(28);text(s,52,y+16,16,muted);y+=22}
  pages.forEach((page,i)=>{
   c=page.getContext('2d');rect(52,1114,736,1,rule);
-  if(night)brand(53,1148,22,light,lav);else {mark(52,1130,22,warm?red:plum);label('Chaos Studio',89,1152,fg)}
+  mark(52,1126,30,night?lav:warm?purple:plum);label('CHAOS STUDIO',97,1152,fg)
   if(warm)dots(287,1134,250,25,red);
   text((i+1)+' / '+pages.length,788,1153,15,muted,'Mono','right')
  });
