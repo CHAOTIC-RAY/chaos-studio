@@ -1,0 +1,31 @@
+name: Verify live invoice editor
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - frontend/public/invoice/index.html
+      - .github/workflows/verify-invoice.yml
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: frontend/public/invoice
+      - name: Wait for the Cloudflare build and compare the published editor
+        run: |
+          for attempt in {1..15}; do
+            if curl --fail --silent --show-error --max-time 8 -o "$RUNNER_TEMP/invoice.html" https://design.chaoticstudio.workers.dev/invoice/ &&
+               cmp -s frontend/public/invoice/index.html "$RUNNER_TEMP/invoice.html"; then
+              echo "Cloudflare serves the expected invoice editor."
+              exit 0
+            fi
+            sleep 12
+          done
+          echo "::error::The live invoice editor did not match this commit."
+          exit 1
